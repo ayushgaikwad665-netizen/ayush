@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Railway Reservation System</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+    h1, h2 { color: #333; }
+    input, select, button { padding: 8px; margin: 5px; }
+    .train-list, .booking-list { background: #fff; padding: 15px; margin-top: 20px; border-radius: 5px; }
+    .train { border-bottom: 1px solid #ddd; padding: 10px 0; }
+    .train:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <h1>🚄 Railway Reservation System</h1>
+
+  <h2>🔍 Search Trains</h2>
+  <form id="searchForm">
+    From: 
+    <select id="fromStation" required>
+      <option value="">--Select--</option>
+      <option value="New York">New York</option>
+      <option value="Boston">Boston</option>
+      <option value="Chicago">Chicago</option>
+      <option value="San Francisco">San Francisco</option>
+    </select>
+    To: 
+    <select id="toStation" required>
+      <option value="">--Select--</option>
+      <option value="Chicago">Chicago</option>
+      <option value="Washington">Washington</option>
+      <option value="Los Angeles">Los Angeles</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="train-list" id="trainList"></div>
+
+  <h2>🎫 Booked Tickets</h2>
+  <div class="booking-list" id="bookingList">
+    <p>No bookings yet.</p>
+  </div>
+
+  <script>
+    const trains = [
+      { id: 1, name: "Express A", from: "New York", to: "Chicago", seats: 3 },
+      { id: 2, name: "Express B", from: "Boston", to: "Washington", seats: 5 },
+      { id: 3, name: "Express C", from: "San Francisco", to: "Los Angeles", seats: 2 }
+    ];
+
+    const bookings = [];
+
+    document.getElementById("searchForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const from = document.getElementById("fromStation").value;
+      const to = document.getElementById("toStation").value;
+
+      const result = trains.filter(train => train.from === from && train.to === to);
+      showTrains(result);
+    });
+
+    function showTrains(trainList) {
+      const div = document.getElementById("trainList");
+      div.innerHTML = "<h3>Available Trains</h3>";
+
+      if (trainList.length === 0) {
+        div.innerHTML += "<p>No trains found for selected route.</p>";
+        return;
+      }
+
+      trainList.forEach(train => {
+        const trainDiv = document.createElement("div");
+        trainDiv.className = "train";
+        trainDiv.innerHTML = `
+          <strong>${train.name}</strong> — Seats: ${train.seats} 
+          <br />
+          <input type="text" placeholder="Your Name" id="name-${train.id}" />
+          <button onclick="bookTrain(${train.id})">Book</button>
+        `;
+        div.appendChild(trainDiv);
+      });
+    }
+
+    function bookTrain(id) {
+      const train = trains.find(t => t.id === id);
+      const nameInput = document.getElementById(`name-${id}`);
+      const passengerName = nameInput.value.trim();
+
+      if (!passengerName) {
+        alert("Please enter your name.");
+        return;
+      }
+
+      if (train.seats <= 0) {
+        alert("No seats available!");
+        return;
+      }
+
+      train.seats -= 1;
+      bookings.push({ passenger: passengerName, trainName: train.name });
+      alert(`Ticket booked for ${passengerName} on ${train.name}`);
+      showTrains([train]); // Refresh seat count
+      updateBookings();
+    }
+
+    function updateBookings() {
+      const div = document.getElementById("bookingList");
+      if (bookings.length === 0) {
+        div.innerHTML = "<p>No bookings yet.</p>";
+        return;
+      }
+
+      div.innerHTML = "<ul>" + bookings.map(b => `<li>${b.passenger} - ${b.trainName}</li>`).join("") + "</ul>";
+    }
+  </script>
+
+</body>
+</html>
